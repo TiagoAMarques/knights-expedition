@@ -88,3 +88,4 @@ h1{font-size:min(7vw,36px)}
 dialog .gift:not([hidden]){color:#85541d;margin-top:8px}
 #christmas p{font:21px/1.5 Georgia,serif;overflow-wrap:anywhere}
 #christmas .seal{color:#126058}
+#giftTitle span{font-size:.76em;font-style:italic;color:#85541d}
