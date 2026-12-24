@@ -4,17 +4,17 @@ const coord=i=>'ABCDEFGH'[i%8]+(8-Math.floor(i/8))
 const icons={'Sun banner':'☀','Rose banner':'✿','Sea banner':'≋',Pines:'♠',Fireflies:'✧',Watchtower:'♜',Fox:'◆',Castle:'♜'}
 const banners=Object.keys(icons).slice(0,3)
 const newBook=()=>({cards:{},deck:[]})
-let state=fresh(), historyStack=[], book=newBook()
+let state=fresh(), historyStack=[], book=newBook(), player
 try{
   const saved=JSON.parse(localStorage.getItem('expedition8x8'))
-  if(saved)[state,historyStack,book=newBook()]=saved
+  if(saved)[state,historyStack,book=newBook(),player]=saved
 }catch{}
 function save(position=state,history=historyStack){
-  try{localStorage.setItem('expedition8x8',JSON.stringify([position,history,book]))}catch{}
+  try{localStorage.setItem('expedition8x8',JSON.stringify([position,history,book,player]))}catch{}
 }
 function show(title,message,actions,icon='✦'){
   popup.classList.toggle('quiz',title==='Who said it?')
-  popup.innerHTML='<span class="seal">'+icon+'</span><h2 id="heading">'+title+'</h2><p>'+message+'</p>'
+  popup.innerHTML='<span class="seal">'+icon+'</span><h2 id="heading">'+title+'</h2><div class="message">'+message+'</div>'
   for(const [label,action] of actions){
     const button=document.createElement('button')
     button.textContent=label
@@ -45,7 +45,13 @@ function render(){
     (won(s)?'Home together':count(s)===3?'Return to D4':s.turn?'Choose your next move':'The journey begins')+
     '</h2><p>'+(s.log||'Find the three lost banners and return to the castle at D4.')+'</p>'+
     (won(s)?'':'<b>'+(suggested>=0?'Follow the arrow to '+coord(suggested)+'.':'Choose a gold tile to jump.')+'</b>')
-  el('undo').disabled=!historyStack.length
+  if(player){
+    const tag=document.createElement('div')
+    tag.className='identity'
+    tag.textContent=player.mode+' · '+player.name
+    el('journal').prepend(tag)
+  }
+  el('undo').disabled=won(s)||!historyStack.length
 }
 function undo(){
   state=historyStack.pop()
@@ -99,7 +105,10 @@ function reveal(i,t,card){
   }else{
     actions.push([won(s)?'View the map':'Continue',finish])
   }
-  actions.push(['Undo move',undo])
+  if(won(s)){
+    recordWin()
+    actions.unshift(['Leaderboard',()=>leaderboard()],['New game',()=>startBox()])
+  }else actions.push(['Undo move',undo])
   const answer=card?(card.speaker?card.speaker+' · '+sources[0]:sources[1]):''
   const result=card?'<b>'+(card.correct?'Correct!':'Not quite.')+' '+answer+'</b><br>'+
     (card.correct?'Tip: jump to '+coord(s.tip)+' toward '+(count(s)===3?'the castle':'a banner')+'.':'No tip this time.')+'<br><br>':''
@@ -112,6 +121,14 @@ function reveal(i,t,card){
 }
 
 el('undo').onclick=undo
-el('reset').onclick=()=>show('Start a new game?','This will replace your current map and shuffle the cards.',[['Keep playing'],['Start new game',()=>{state=fresh();historyStack=[];book=newBook();render();save()}]])
+el('reset').onclick=()=>startBox()
+el('scores').onclick=()=>leaderboard()
 el('help').onclick=()=>show('How to play','Take turns choosing a gold tile together. The knight jumps two squares across and one up or down, or two up or down and one across.<br><br>Collect three banners, then jump back to D4. You can revisit tiles, but rewards work only once. On each new card, guess whether the quote comes from Jujutsu Kaisen or Noam Chomsky. A correct answer earns an arrow toward a banner or home. A miss costs nothing extra. Each card gets one guess.<br><br>Each jump costs one light. Try to get home before it runs out, or keep going by moonlight. Take as long as you like.',[['Back to map']],'♞')
 render()
+welcome()
+window.addEventListener('hashchange',()=>{
+  if(location.hash.startsWith('#scores=')){
+    if(popup.open)popup.close()
+    welcome()
+  }
+})

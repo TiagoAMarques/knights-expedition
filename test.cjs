@@ -1,4 +1,12 @@
 const assert=require('node:assert/strict')
+const {best,pack,unpack}=require('./site/scores')
+const solo={name:'Luz ♞',mode:'Solo',moves:14,right:6,total:10}
+const team={...solo,mode:'Team',right:5,total:7}
+const entries=best([solo,team,{...solo,name:'LUZ ♞',moves:16},{...solo,moves:1}])
+assert.deepEqual(entries,[team,solo])
+assert.deepEqual(unpack(pack(entries)),entries)
+assert.deepEqual(best([...entries,...entries]),entries)
+assert.throws(()=>unpack('bad-link'))
 const {drawQuote,quotes}=require('./site/quotes')
 const book={cards:{},deck:[]}
 const cards=Array.from({length:63},(_,i)=>drawQuote(book,i))

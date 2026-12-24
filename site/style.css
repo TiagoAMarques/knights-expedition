@@ -39,7 +39,7 @@ article,dialog{background:#fff1d2;color:#182f33;border:3px solid #dcb771;border-
 img{display:block;width:100%;height:min(22vh,185px);object-fit:cover}
 #journal{padding:clamp(14px,2.4vh,26px) 16px}
 #journal small{color:#85541d}
-p{margin:10px 0 15px}
+p,.message{margin:10px 0 15px}
 b{color:#126058}
 .tools button{flex:1}
 .tools :disabled{opacity:.55}
@@ -50,7 +50,25 @@ dialog button+button{background:transparent;color:#14343c}
 dialog button:enabled:hover,dialog button:focus-visible{outline-color:#a16012}
 .seal{font:46px 'Segoe UI Symbol';color:#975711}
 .quiz .seal{font:bold 18px Georgia,serif}
-.quiz p{font:22px/1.35 Georgia,serif}
+.quiz .message{font:22px/1.35 Georgia,serif}
+.identity{font-weight:bold;overflow-wrap:anywhere;margin-bottom:5px}
+.tools button{padding:0 10px}
+dialog:has(#ranking){width:min(560px,96%)}
+dialog:has(#nickname) .seal,dialog:has(#ranking) .seal{font-size:32px}
+.modes{display:flex;gap:12px;margin:0 0 16px}
+.modes [aria-pressed=false],#randomName{color:#14343c;background:transparent}
+.modes [aria-pressed=true]{color:white;background:#14343c}
+input{display:block;width:100%;margin-top:7px;padding:12px;border:2px solid #477070;border-radius:9px;background:#fffdf6;color:#14343c;font:20px 'Segoe UI',sans-serif}
+.note{margin:12px 0;font-size:16px;line-height:1.35}
+.results{max-height:34vh;overflow:auto;padding:8px 0;border-block:1px solid #c6ad75}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 4px}
+th{font-size:15px;position:sticky;top:0;background:#fff1d2}
+td:nth-child(2),th:nth-child(2){text-align:left;overflow-wrap:anywhere}
+td span{display:block;color:#126058;font-size:14px}
+tbody tr:first-child{background:#ffdf97}
+#notice,#copied{color:#126058;font-weight:bold}
+@media(max-width:500px),(max-height:700px){dialog{padding:12px 15px}dialog:has(#nickname) .seal,dialog:has(#ranking) .seal{display:none}}
 .quiz button:nth-last-child(2){background:#14343c;color:#fff4d8}
 @media(max-width:850px),(max-aspect-ratio:1/1){
 :root{--size:min(94vw,700px)}
