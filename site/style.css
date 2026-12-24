@@ -86,6 +86,8 @@ h1{font-size:min(7vw,36px)}
 @container (max-width:450px){#board small{display:none}#board span{padding-top:18%;font-size:5cqw}#board .hint span{font-size:0}}
 .gift:not([hidden]){display:grid;place-items:center;min-height:48px;color:var(--gold);text-align:center;text-underline-offset:4px;order:2}
 dialog .gift:not([hidden]){color:#85541d;margin-top:8px}
-#christmas p{font:21px/1.5 Georgia,serif;overflow-wrap:anywhere}
+#christmas{width:min(640px,95%)}
+#christmas p{font:clamp(18px,2.4vh,21px)/1.4 Georgia,serif;overflow-wrap:anywhere}
+#christmas strong{font:inherit;font-weight:bold}
 #christmas .seal{color:#126058}
 #giftTitle span{font-size:.76em;font-style:italic;color:#85541d}
