@@ -126,7 +126,21 @@ el('scores').onclick=()=>leaderboard()
 el('help').onclick=()=>show('How to play','Take turns choosing a gold tile together. The knight jumps two squares across and one up or down, or two up or down and one across.<br><br>Collect three banners, then jump back to D4. You can revisit tiles, but rewards work only once. On each new card, guess whether the quote comes from Jujutsu Kaisen or Noam Chomsky. A correct answer earns an arrow toward a banner or home. A miss costs nothing extra. Each card gets one guess.<br><br>Each jump costs one light. Try to get home before it runs out, or keep going by moonlight. Take as long as you like.',[['Back to map']],'♞')
 render()
 welcome()
+document.addEventListener('click',event=>{
+  if(event.target.closest('a.gift')){
+    event.preventDefault()
+    el('christmas').showModal()
+  }
+})
+function openDedication(){
+  if(location.hash==='#christmas'){
+    el('christmas').showModal()
+    history.replaceState(null,'',location.href.split('#')[0])
+  }
+}
+openDedication()
 window.addEventListener('hashchange',()=>{
+  openDedication()
   if(location.hash.startsWith('#scores=')){
     if(popup.open)popup.close()
     welcome()

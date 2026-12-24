@@ -84,3 +84,7 @@ h1{font-size:min(7vw,36px)}
 }
 @media(max-height:650px) and (min-width:851px){:root{--size:min(56vw,500px)}header{padding:12px 0;margin-bottom:15px}img{height:100px}#journal{padding:10px}}
 @container (max-width:450px){#board small{display:none}#board span{padding-top:18%;font-size:5cqw}#board .hint span{font-size:0}}
+.gift:not([hidden]){display:grid;place-items:center;min-height:48px;color:var(--gold);text-align:center;text-underline-offset:4px;order:2}
+dialog .gift:not([hidden]){color:#85541d;margin-top:8px}
+#christmas p{font:21px/1.5 Georgia,serif;overflow-wrap:anywhere}
+#christmas .seal{color:#126058}

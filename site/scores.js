@@ -53,6 +53,7 @@ function startBox(opening=false){
     <button id="randomName">Suggest a name</button>
     <div class="note">Use a nickname you’re happy to share. ${active?'Starting over replaces your saved map.':'Play alone or decide each move together.'}</div>`,actions,'♞')
   const input=el('nickname'), modes=[...popup.querySelectorAll('.modes button')]
+  popup.append(document.querySelector('aside .gift').cloneNode(true))
   let mode=player?.mode||'Solo'
   function suggest(){
     const pick=list=>list[Math.floor(Math.random()*list.length)]
