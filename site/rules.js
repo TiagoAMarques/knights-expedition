@@ -40,6 +40,7 @@ function mark(s,n){
 }
 function land(s,i){
   if(won(s)||!moves(s.pos).includes(i))throw Error('Illegal move')
+  delete s.tip
   s.pos=i
   s.turn++
   s.light=Math.max(0,s.light-1)
@@ -47,7 +48,7 @@ function land(s,i){
   s.seen.push(i)
   const t=s.tiles[i]
   if(t==='Fireflies')s.light+=4
-  if(t==='Watchtower')mark(s,1)
+
   return t
 }
 if(typeof module!=='undefined')module.exports={moves,fresh,route,land,won,count,mark}

@@ -1,4 +1,15 @@
 const assert=require('node:assert/strict')
+const {drawQuote,quotes}=require('./site/quotes')
+const book={cards:{},deck:[]}
+const cards=Array.from({length:63},(_,i)=>drawQuote(book,i))
+for(const start of [0,20,40]){
+  const round=cards.slice(start,start+quotes.length)
+  assert.equal(new Set(round.map(c=>c.line)).size,20)
+  assert.equal(round.filter(c=>c.source===1).length,10)
+  if(start)assert.notEqual(round[0].line,cards[start-1].line)
+}
+cards[0].correct=false
+assert.equal(drawQuote(book,0).correct,false)
 const {fresh,route,land,won,moves,count,mark}=require('./site/rules')
 assert.equal(moves(35).length,8)
 assert.deepEqual(moves(0),[10,17])

@@ -49,6 +49,9 @@ dialog button{width:100%;margin-top:12px}
 dialog button+button{background:transparent;color:#14343c}
 dialog button:enabled:hover,dialog button:focus-visible{outline-color:#a16012}
 .seal{font:46px 'Segoe UI Symbol';color:#975711}
+.quiz .seal{font:bold 18px Georgia,serif}
+.quiz p{font:22px/1.35 Georgia,serif}
+.quiz button:nth-last-child(2){background:#14343c;color:#fff4d8}
 @media(max-width:850px),(max-aspect-ratio:1/1){
 :root{--size:min(94vw,700px)}
 header,main{flex-direction:column;gap:18px}
