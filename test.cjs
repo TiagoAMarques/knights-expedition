@@ -1,21 +1,26 @@
 const assert=require('node:assert/strict')
 const {fresh,route,land,won,moves,count,mark}=require('./site/rules')
-assert.equal(moves(12).length,8)
+assert.equal(moves(35).length,8)
+assert.deepEqual(moves(0),[10,17])
+assert.deepEqual(moves(63),[46,53])
+assert.equal(Array.from({length:64},(_,i)=>moves(i).length).reduce((a,b)=>a+b),336)
 for(let n=0;n<1000;n++){
   const s=fresh()
-  assert.throws(()=>land(s,13))
+  assert.equal(s.tiles.length,64)
+  assert.equal(s.tiles[35],'Castle')
+  assert.throws(()=>land(s,36))
   while(!won(s)){
     const dest=route(s)[1]
-    const dx=Math.abs(dest%5-s.pos%5),dy=Math.abs(Math.floor(dest/5)-Math.floor(s.pos/5))
+    const dx=Math.abs(dest%8-s.pos%8),dy=Math.abs(Math.floor(dest/8)-Math.floor(s.pos/8))
     assert.equal(dx*dx+dy*dy,5)
     if(land(s,dest)==='Fox')mark(s,2)
-    assert(s.turn<=16)
+    assert(s.turn<=24)
   }
   assert.equal(count(s),3)
-  assert.equal(s.pos,12)
+  assert.equal(s.pos,35)
 }
 const s=fresh()
-for(let i=0;i<36;i++)land(s,i%2?12:1)
+for(let i=0;i<60;i++)land(s,i%2?35:18)
 assert.equal(s.light,0)
 assert.equal(s.seen.length,2)
 console.log('1,000 maps solved. Revisits and moonlight passed.')

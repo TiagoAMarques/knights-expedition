@@ -1,18 +1,18 @@
-const home = 12
+const home = 35 // D4
 function moves(i) {
-  return Array.from({length:25}, (_,j)=>j).filter(j=>
-    Math.abs((i%5-j%5)*(Math.floor(i/5)-Math.floor(j/5)))===2)
+  return Array.from({length:64}, (_,j)=>j).filter(j=>
+    Math.abs((i%8-j%8)*(Math.floor(i/8)-Math.floor(j/8)))===2)
 }
 function fresh() {
   const tiles = ['Sun banner','Rose banner','Sea banner',
-    ...Array(4).fill('Fireflies'), ...Array(4).fill('Watchtower'),
-    ...Array(3).fill('Fox'), ...Array(10).fill('Pines')]
+    ...Array(10).fill('Fireflies'), ...Array(10).fill('Watchtower'),
+    ...Array(7).fill('Fox'), ...Array(33).fill('Pines')]
   for(let i=tiles.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1))
     ;[tiles[i],tiles[j]]=[tiles[j],tiles[i]]
   }
   tiles.splice(home,0,'Castle')
-  return {tiles,pos:home,seen:[home],marked:[],light:28,turn:0,log:''}
+  return {tiles,pos:home,seen:[home],marked:[],light:48,turn:0,log:''}
 }
 function targets(s){
   const flags=s.tiles.flatMap((t,i)=>t.endsWith('banner')&&!s.seen.includes(i)?[i]:[])

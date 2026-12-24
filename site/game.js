@@ -1,15 +1,15 @@
 const el=id=>document.getElementById(id)
 const popup=document.querySelector('dialog')
-const coord=i=>'ABCDE'[i%5]+(5-Math.floor(i/5))
+const coord=i=>'ABCDEFGH'[i%8]+(8-Math.floor(i/8))
 const icons={'Sun banner':'☀','Rose banner':'✿','Sea banner':'≋',Pines:'♠',Fireflies:'✧',Watchtower:'♜',Fox:'◆',Castle:'♜'}
 const banners=Object.keys(icons).slice(0,3)
 let state=fresh(), historyStack=[], suggested=-1
 try{
-  const saved=JSON.parse(localStorage.getItem('expedition1'))
+  const saved=JSON.parse(localStorage.getItem('expedition8x8'))
   if(saved)[state,historyStack]=saved
 }catch{}
 function save(){
-  try{localStorage.setItem('expedition1',JSON.stringify([state,historyStack]))}catch{}
+  try{localStorage.setItem('expedition8x8',JSON.stringify([state,historyStack]))}catch{}
 }
 function show(title,message,actions,icon='✦'){
   popup.innerHTML='<span class="seal">'+icon+'</span><h2 id="heading">'+title+'</h2><p>'+message+'</p>'
@@ -29,19 +29,19 @@ function render(){
     const b=document.createElement('button')
     const here=i===s.pos, known=s.seen.includes(i), marked=!known&&s.marked.includes(i)
     const name=known?t:marked?'Banner':'Hidden'
-    b.className=[here?'here':'',known?'known':'',marked?'marked':'',suggested===i?'hint':''].join(' ')
+    b.className=[(i+Math.floor(i/8))%2?'dark':'',here?'here':'',known?'known':'',marked?'marked':'',suggested===i?'hint':''].join(' ')
     b.disabled=!legal.includes(i)
     b.setAttribute('aria-label',coord(i)+' '+(here?'Knight on ':'')+name)
     b.innerHTML='<sup>'+coord(i)+'</sup><span>'+(here?'♞':marked?'⚑':known?icons[t]:'✦')+'</span>'+
-      '<small>'+(here&&i!==home?'Knight':known?t.replace(' banner',''):marked?'Banner':b.disabled?'':'Move')+'</small>'
+      '<small>'+(here&&i!==home?'Knight':known?t.replace(' banner','').replace('Watchtower','Tower').replace('Fireflies','Lights'):marked?'Banner':b.disabled?'':'Move')+'</small>'
     b.onclick=()=>play(i)
     board.append(b)
   })
   el('flags').innerHTML=banners.map(t=>'<i class="'+(s.seen.includes(s.tiles.indexOf(t))?'found':'')+'">'+icons[t]+'</i>').join('')+' '+count(s)+'/3'
   el('light').textContent=s.light?s.light+' moves':'Moonlight'
   el('journal').innerHTML='<small>Move '+s.turn+' &nbsp; ✦ &nbsp; '+coord(s.pos)+'</small><h2>'+
-    (won(s)?'Home together':count(s)===3?'Return to C3':s.turn?'Choose your next move':'The journey begins')+
-    '</h2><p>'+(s.log||'Find the three lost banners and return to the castle at C3.')+'</p>'+
+    (won(s)?'Home together':count(s)===3?'Return to D4':s.turn?'Choose your next move':'The journey begins')+
+    '</h2><p>'+(s.log||'Find the three lost banners and return to the castle at D4.')+'</p>'+
     (won(s)?'':'<b>'+(suggested>=0?'Follow the arrow to '+coord(suggested)+'.':'Choose a gold tile to jump.')+'</b>')
   el('undo').disabled=!historyStack.length
   el('hint').disabled=won(s)||suggested>=0
@@ -66,7 +66,7 @@ function play(i){
     Victory:'All three banners fly over the castle again. You made it in '+s.turn+' moves'+(s.light?' with light to spare!':' under the moon!'),
     Fox:'A fox offers a trade. Mark up to two hidden banners for two moves of light, or gain two moves of light.'
   }
-  s.log=messages[t]||'You found the '+t+'! '+(count(s)===3?'Bring all three home to C3.':count(s)+' of 3 collected.')
+  s.log=messages[t]||'You found the '+t+'! '+(count(s)===3?'Bring all three home to D4.':count(s)+' of 3 collected.')
   render()
   const finish=()=>{render();save()}
   const actions=[]
@@ -90,5 +90,5 @@ function play(i){
 el('hint').onclick=()=>{suggested=route(state)[1];render()}
 el('undo').onclick=undo
 el('reset').onclick=()=>show('Start a new game?','This will replace your current map and shuffle the cards.',[['Keep playing'],['Start new game',()=>{state=fresh();historyStack=[];suggested=-1;render();save()}]])
-el('help').onclick=()=>show('How to play','Take turns choosing a gold tile together. The knight jumps two squares across and one up or down, or two up or down and one across.<br><br>Collect three banners, then jump back to C3. You can revisit tiles, but rewards work only once. A hint points toward a banner or home.<br><br>Each jump costs one light. Try to get home before it runs out, or keep going by moonlight. Take as long as you like.',[['Back to map']],'♞')
+el('help').onclick=()=>show('How to play','Take turns choosing a gold tile together. The knight jumps two squares across and one up or down, or two up or down and one across.<br><br>Collect three banners, then jump back to D4. You can revisit tiles, but rewards work only once. A hint points toward a banner or home.<br><br>Each jump costs one light. Try to get home before it runs out, or keep going by moonlight. Take as long as you like.',[['Back to map']],'♞')
 render()
