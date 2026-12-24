@@ -2,7 +2,7 @@
 
 A cooperative, untimed game for a shared screen and an 8×8 chessboard. [Play on GitHub Pages](https://tiagoamarques.github.io/knights-expedition/) or open `site/index.html` locally. No installation required.
 
-Take turns clicking a gold tile. Find the three banners and bring them back to D4. Each jump spends one move of lantern light. You can finish by moonlight if it runs out. Use Undo for accidental moves.
+Take turns clicking a gold tile. Find the three banners and bring them back to D4. Each jump spends one move of lantern light. You can finish by moonlight if it runs out. Every move and quote answer is final.
 
 Each new card offers one guess. Choose between Gege Akutami’s Jujutsu Kaisen and Noam Chomsky. A correct answer reveals a broad search area or the distance home. Watchtowers and foxes can give a second clue about the shade of the square. A miss gives no tip. The 20 short excerpts shuffle again after each full deck. English translations vary. See [quote sources](site/quotes.js).
 

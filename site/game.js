@@ -4,21 +4,19 @@ const coord=i=>'ABCDEFGH'[i%8]+(8-Math.floor(i/8))
 const icons={'Sun banner':'☀','Rose banner':'✿','Sea banner':'≋',Pines:'♠',Fireflies:'✧',Watchtower:'♜',Fox:'◆',Castle:'♜'}
 const banners=Object.keys(icons).slice(0,3)
 const newBook=()=>({cards:{},deck:[]})
-let state=fresh(), historyStack=[], book=newBook(), player
+let state=fresh(), book=newBook(), player
 try{
   const saved=JSON.parse(localStorage.getItem('expedition8x8'))
-  if(saved)[state,historyStack,book=newBook(),player]=saved
-  for(const s of [state,...historyStack]){
-    if(s.marked){
-      if(s.tip!=null)s.clue=clue(s)
-      if(s.log?.startsWith('Banner flags')||s.log?.startsWith('The fox marked'))s.log=''
-      delete s.marked
-      delete s.tip
-    }
+  if(saved)[state,,book=newBook(),player]=saved
+  if(state.marked){
+    if(state.tip!=null)state.clue=clue(state)
+    if(state.log?.startsWith('Banner flags')||state.log?.startsWith('The fox marked'))state.log=''
+    delete state.marked
+    delete state.tip
   }
 }catch{}
-function save(position=state,history=historyStack){
-  try{localStorage.setItem('expedition8x8',JSON.stringify([position,history,book,player]))}catch{}
+function save(){
+  try{localStorage.setItem('expedition8x8',JSON.stringify([state,[],book,player]))}catch{}
 }
 function show(title,message,actions,icon='✦'){
   popup.classList.toggle('quiz',title==='Who said it?')
@@ -59,28 +57,27 @@ function render(){
     tag.textContent=player.mode+' · '+player.name
     el('journal').prepend(tag)
   }
-  el('undo').disabled=won(s)||!historyStack.length
-}
-function undo(){
-  state=historyStack.pop()
-  render()
-  save()
 }
 function play(i){
-  historyStack.push(JSON.parse(JSON.stringify(state)))
-  if(historyStack.length>50)historyStack.shift()
   const t=land(state,i)
   render()
   if(t==='Victory'||t==='Return')return reveal(i,t)
+  state.pending=true
+  resolveCard()
+}
+function resumeGame(){
+  render()
+  if(state.pending)resolveCard()
+}
+function resolveCard(){
+  const i=state.pos, t=state.tiles[i]
   const card=drawQuote(book,i)
+  save()
   if(card.correct!==undefined)return reveal(i,t,card)
-  show('Who said it?', '“'+card.line+'”',[
-    ...sources.map((label,j)=>[label,()=>{
-      card.correct=j===card.source
-      reveal(i,t,card)
-    }]),
-    ['Undo move',undo]
-  ],coord(i))
+  show('Who said it?', '“'+card.line+'”',sources.map((label,j)=>[label,()=>{
+    card.correct=j===card.source
+    reveal(i,t,card)
+  }]),coord(i))
 }
 function reveal(i,t,card){
   const s=state
@@ -95,7 +92,7 @@ function reveal(i,t,card){
   }
   s.log=messages[t]||'You found the '+t+'! '+(count(s)===3?'Bring all three home to D4.':count(s)+' of 3 collected.')
   render()
-  const finish=()=>{render();save()}
+  const finish=()=>{delete s.pending;render();save()}
   const actions=[]
   if(t==='Fox'){
     if(card?.correct&&s.light>=2&&count(s)<3){
@@ -108,24 +105,21 @@ function reveal(i,t,card){
     }else s.log='The fox leads you to a cache of lantern oil.'
     actions.push(['Take oil (+2)',()=>{s.light+=2;s.log='The fox gave you two extra moves of light.';finish()}])
   }else{
+    delete s.pending
     actions.push([won(s)?'View the map':'Continue',finish])
   }
   if(won(s)){
     recordWin()
     actions.unshift(['Leaderboard',()=>leaderboard()],['New game',()=>startBox()])
-  }else actions.push(['Undo move',undo])
+  }
   const answer=card?(card.speaker?card.speaker+' · '+sources[0]:sources[1]):''
   const result=card?'<b>'+(card.correct?'Correct!':'Not quite.')+' '+answer+'</b><br>'+
     (card.correct?s.clue:'No tip this time.')+'<br><br>':''
-  // Keep the previous position until a fox trade is settled.
-  if(t==='Fox'){
-    save(historyStack.at(-1),historyStack.slice(0,-1))
-  }else save()
+  save()
   show(won(s)?'Welcome home!':t==='Return'?s.tiles[i]+' · '+coord(i):t+' · '+coord(i),
     result+s.log+(!s.light&&!won(s)?' You can keep playing by moonlight.':''),actions,icons[t]||'✦')
 }
 
-el('undo').onclick=undo
 el('reset').onclick=()=>startBox()
 el('scores').onclick=()=>leaderboard()
 el('help').onclick=()=>show('How to play','Take turns choosing a gold tile together. The knight jumps two squares across and one up or down, or two up or down and one across.<br><br>Collect three banners, then jump back to D4. You can revisit tiles, but rewards work only once. On each new card, guess whether the quote comes from Jujutsu Kaisen or Noam Chomsky. A correct answer narrows the search to half the board. Towers and foxes can also tell you the square’s shade. On the way home, you’ll learn the distance. A miss costs nothing extra. Each card gets one guess.<br><br>Each jump costs one light. Try to get home before it runs out, or keep going by moonlight. Take as long as you like.',[['Back to map']],'♞')

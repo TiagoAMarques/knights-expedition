@@ -42,7 +42,7 @@ function recordWin(){
 function startBox(opening=false){
   const active=state.turn>0&&!won(state)
   const actions=[]
-  if(active&&player)actions.push(['Resume game',()=>render()])
+  if(active&&player)actions.push(['Resume game',resumeGame])
   if(active&&!player)actions.push(['Continue saved map',()=>begin(false)])
   actions.push([active?'Replace map and start':'Start expedition',()=>begin(true)],
     ['Leaderboard',()=>leaderboard(()=>startBox(opening))])
@@ -80,7 +80,7 @@ function startBox(opening=false){
   function begin(reset){
     if(!cleanName(input.value))suggest()
     player={mode,name:cleanName(input.value)}
-    if(reset){state=fresh();historyStack=[];book=newBook()}
+    if(reset){state=fresh();book=newBook()}
     render()
     save()
   }
