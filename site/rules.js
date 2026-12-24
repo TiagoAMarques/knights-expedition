@@ -12,7 +12,7 @@ function fresh() {
     ;[tiles[i],tiles[j]]=[tiles[j],tiles[i]]
   }
   tiles.splice(home,0,'Castle')
-  return {tiles,pos:home,seen:[home],marked:[],light:48,turn:0,log:''}
+  return {tiles,pos:home,seen:[home],light:48,turn:0,log:''}
 }
 function targets(s){
   const flags=s.tiles.flatMap((t,i)=>t.endsWith('banner')&&!s.seen.includes(i)?[i]:[])
@@ -33,14 +33,19 @@ function route(s){
 }
 function count(s){return s.seen.filter(i=>s.tiles[i].endsWith('banner')).length}
 function won(s){return count(s)===3 && s.pos===home}
-function mark(s,n){
-  const found=targets(s).filter(i=>i!==home&&!s.marked.includes(i)).slice(0,n)
-  s.marked.push(...found)
-  return found.length
+function clue(s,extra=false){
+  const path=route(s), goal=path.at(-1)
+  if(goal===home)return path.length===2?'The castle is one jump away.':'The shortest route home takes '+(path.length-1)+' jumps.'
+  const x=goal%8, y=Math.floor(goal/8)
+  const horizontal=Math.abs(x-s.pos%8)>Math.abs(y-Math.floor(s.pos/8))
+  const half=horizontal?(x<4?'left':'right'):(y<4?'top':'bottom')
+  const shade=(x+y)%2?'darker':'lighter'
+  return 'A banner lies in the '+half+' half of the board.'+
+    (extra?' Look on a '+shade+' square.':'')
 }
 function land(s,i){
   if(won(s)||!moves(s.pos).includes(i))throw Error('Illegal move')
-  delete s.tip
+  delete s.clue
   s.pos=i
   s.turn++
   s.light=Math.max(0,s.light-1)
@@ -51,4 +56,4 @@ function land(s,i){
 
   return t
 }
-if(typeof module!=='undefined')module.exports={moves,fresh,route,land,won,count,mark}
+if(typeof module!=='undefined')module.exports={moves,fresh,route,land,won,count,clue}

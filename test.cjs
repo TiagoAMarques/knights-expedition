@@ -18,7 +18,7 @@ for(const start of [0,20,40]){
 }
 cards[0].correct=false
 assert.equal(drawQuote(book,0).correct,false)
-const {fresh,route,land,won,moves,count,mark}=require('./site/rules')
+const {fresh,route,land,won,moves,count,clue}=require('./site/rules')
 assert.equal(moves(35).length,8)
 assert.deepEqual(moves(0),[10,17])
 assert.deepEqual(moves(63),[46,53])
@@ -32,7 +32,16 @@ for(let n=0;n<1000;n++){
     const dest=route(s)[1]
     const dx=Math.abs(dest%8-s.pos%8),dy=Math.abs(Math.floor(dest/8)-Math.floor(s.pos/8))
     assert.equal(dx*dx+dy*dy,5)
-    if(land(s,dest)==='Fox')mark(s,2)
+    const goal=route(s).at(-1)
+    if(goal!==35){
+      const half=clue(s).split(' ')[5]
+      assert([goal%8<4?'left':'right',goal<32?'top':'bottom'].includes(half))
+      assert(clue(s,true).includes((goal%8+Math.floor(goal/8))%2?'darker':'lighter'))
+      assert(!/[A-H][1-8]/.test(clue(s,true)))
+    }
+    s.clue=clue(s)
+    land(s,dest)
+    assert.equal(s.clue,undefined)
     assert(s.turn<=24)
   }
   assert.equal(count(s),3)

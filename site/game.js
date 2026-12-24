@@ -8,6 +8,14 @@ let state=fresh(), historyStack=[], book=newBook(), player
 try{
   const saved=JSON.parse(localStorage.getItem('expedition8x8'))
   if(saved)[state,historyStack,book=newBook(),player]=saved
+  for(const s of [state,...historyStack]){
+    if(s.marked){
+      if(s.tip!=null)s.clue=clue(s)
+      if(s.log?.startsWith('Banner flags')||s.log?.startsWith('The fox marked'))s.log=''
+      delete s.marked
+      delete s.tip
+    }
+  }
 }catch{}
 function save(position=state,history=historyStack){
   try{localStorage.setItem('expedition8x8',JSON.stringify([position,history,book,player]))}catch{}
@@ -25,17 +33,17 @@ function show(title,message,actions,icon='✦'){
 }
 popup.oncancel=e=>e.preventDefault()
 function render(){
-  const suggested=state.tip??-1, s=state, board=el('board'), legal=won(s)?[]:moves(s.pos)
+  const s=state, board=el('board'), legal=won(s)?[]:moves(s.pos)
   board.replaceChildren()
   s.tiles.forEach((t,i)=>{
     const b=document.createElement('button')
-    const here=i===s.pos, known=s.seen.includes(i), marked=!known&&s.marked.includes(i)
-    const name=known?t:marked?'Banner':'Hidden'
-    b.className=[(i+Math.floor(i/8))%2?'dark':'',here?'here':'',known?'known':'',marked?'marked':'',suggested===i?'hint':''].join(' ')
+    const here=i===s.pos, known=s.seen.includes(i)
+    const name=known?t:'Hidden'
+    b.className=[(i+Math.floor(i/8))%2?'dark':'',here?'here':'',known?'known':''].join(' ')
     b.disabled=!legal.includes(i)
     b.setAttribute('aria-label',coord(i)+' '+(here?'Knight on ':'')+name)
-    b.innerHTML='<sup>'+coord(i)+'</sup><span>'+(here?'♞':marked?'⚑':known?icons[t]:'✦')+'</span>'+
-      '<small>'+(here&&i!==home?'Knight':known?t.replace(' banner','').replace('Watchtower','Tower').replace('Fireflies','Lights'):marked?'Banner':b.disabled?'':'Move')+'</small>'
+    b.innerHTML='<sup>'+coord(i)+'</sup><span>'+(here?'♞':known?icons[t]:'✦')+'</span>'+
+      '<small>'+(here&&i!==home?'Knight':known?t.replace(' banner','').replace('Watchtower','Tower').replace('Fireflies','Lights'):b.disabled?'':'Move')+'</small>'
     b.onclick=()=>play(i)
     board.append(b)
   })
@@ -44,7 +52,7 @@ function render(){
   el('journal').innerHTML='<small>Move '+s.turn+' &nbsp; ✦ &nbsp; '+coord(s.pos)+'</small><h2>'+
     (won(s)?'Home together':count(s)===3?'Return to D4':s.turn?'Choose your next move':'The journey begins')+
     '</h2><p>'+(s.log||'Find the three lost banners and return to the castle at D4.')+'</p>'+
-    (won(s)?'':'<b>'+(suggested>=0?'Follow the arrow to '+coord(suggested)+'.':'Choose a gold tile to jump.')+'</b>')
+    (won(s)?'':'<b>'+(s.clue||'Choose a gold tile to jump.')+'</b>')
   if(player){
     const tag=document.createElement('div')
     tag.className='identity'
@@ -76,28 +84,25 @@ function play(i){
 }
 function reveal(i,t,card){
   const s=state
-  if(card?.correct){
-    s.tip=route(s)[1]
-    if(t==='Watchtower')mark(s,1)
-  }
-  const marked=s.marked.filter(j=>!s.seen.includes(j)).map(coord)
+  if(card?.correct)s.clue=clue(s,t==='Watchtower')
   const messages={
     Pines:'The wind stirs the pines. No banner here.',
     Fireflies:'Fireflies fill your lantern. You gain four moves of light.',
-    Watchtower:!card?.correct?'Clouds hide the view from the tower.':marked.length?'Banner flags mark '+marked.join(', ')+'. Jump there to collect them.':'All three banners are yours. Head home!',
+    Watchtower:card?.correct?'The mist lifts above the watchtower.':'Clouds hide the view from the tower.',
     Return:i===home?'Back at the castle. Keep looking for the missing banners.':'You know this path. This card has already been used.',
     Victory:'All three banners fly over the castle again. You made it in '+s.turn+' moves'+(s.light?' with light to spare!':' under the moon!'),
-    Fox:'A fox offers a trade. Mark up to two hidden banners for two moves of light, or gain two moves of light.'
+    Fox:'A fox offers a trade. Learn the shade of the banner’s square for two moves of light, or gain two moves of light.'
   }
   s.log=messages[t]||'You found the '+t+'! '+(count(s)===3?'Bring all three home to D4.':count(s)+' of 3 collected.')
   render()
   const finish=()=>{render();save()}
   const actions=[]
   if(t==='Fox'){
-    if(card?.correct&&s.light>=2&&targets(s).some(j=>j!==home&&!s.marked.includes(j))){
-      actions.push(['Mark banners (−2)',()=>{
+    if(card?.correct&&s.light>=2&&count(s)<3){
+      actions.push(['Ask about the shade (−2)',()=>{
         s.light-=2
-        s.log='The fox marked '+mark(s,2)+' new banner sites on your map.'
+        s.clue=clue(s,true)
+        s.log='The fox whispers a second clue.'
         finish()
       }])
     }else s.log='The fox leads you to a cache of lantern oil.'
@@ -111,7 +116,7 @@ function reveal(i,t,card){
   }else actions.push(['Undo move',undo])
   const answer=card?(card.speaker?card.speaker+' · '+sources[0]:sources[1]):''
   const result=card?'<b>'+(card.correct?'Correct!':'Not quite.')+' '+answer+'</b><br>'+
-    (card.correct?'Tip: jump to '+coord(s.tip)+' toward '+(count(s)===3?'the castle':'a banner')+'.':'No tip this time.')+'<br><br>':''
+    (card.correct?s.clue:'No tip this time.')+'<br><br>':''
   // Keep the previous position until a fox trade is settled.
   if(t==='Fox'){
     save(historyStack.at(-1),historyStack.slice(0,-1))
@@ -123,7 +128,7 @@ function reveal(i,t,card){
 el('undo').onclick=undo
 el('reset').onclick=()=>startBox()
 el('scores').onclick=()=>leaderboard()
-el('help').onclick=()=>show('How to play','Take turns choosing a gold tile together. The knight jumps two squares across and one up or down, or two up or down and one across.<br><br>Collect three banners, then jump back to D4. You can revisit tiles, but rewards work only once. On each new card, guess whether the quote comes from Jujutsu Kaisen or Noam Chomsky. A correct answer earns an arrow toward a banner or home. A miss costs nothing extra. Each card gets one guess.<br><br>Each jump costs one light. Try to get home before it runs out, or keep going by moonlight. Take as long as you like.',[['Back to map']],'♞')
+el('help').onclick=()=>show('How to play','Take turns choosing a gold tile together. The knight jumps two squares across and one up or down, or two up or down and one across.<br><br>Collect three banners, then jump back to D4. You can revisit tiles, but rewards work only once. On each new card, guess whether the quote comes from Jujutsu Kaisen or Noam Chomsky. A correct answer narrows the search to half the board. Towers and foxes can also tell you the square’s shade. On the way home, you’ll learn the distance. A miss costs nothing extra. Each card gets one guess.<br><br>Each jump costs one light. Try to get home before it runs out, or keep going by moonlight. Take as long as you like.',[['Back to map']],'♞')
 render()
 welcome()
 document.addEventListener('click',event=>{

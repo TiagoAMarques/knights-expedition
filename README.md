@@ -4,7 +4,7 @@ A cooperative, untimed game for a shared screen and an 8×8 chessboard. [Play on
 
 Take turns clicking a gold tile. Find the three banners and bring them back to D4. Each jump spends one move of lantern light. You can finish by moonlight if it runs out. Use Undo for accidental moves.
 
-Each new card offers one guess. Choose between Gege Akutami’s Jujutsu Kaisen and Noam Chomsky. A correct answer reveals a suggested jump. A miss gives no tip. The 20 short excerpts shuffle again after each full deck. English translations vary. See [quote sources](site/quotes.js).
+Each new card offers one guess. Choose between Gege Akutami’s Jujutsu Kaisen and Noam Chomsky. A correct answer reveals a broad search area or the distance home. Watchtowers and foxes can give a second clue about the shade of the square. A miss gives no tip. The 20 short excerpts shuffle again after each full deck. English translations vary. See [quote sources](site/quotes.js).
 
 Choose Solo or Team, then type a nickname or use Suggest a name. Each team shares one board. Progress is saved in this browser when local storage is available. Resume keeps the original nickname. Starting a replacement map removes the unfinished run.
 
