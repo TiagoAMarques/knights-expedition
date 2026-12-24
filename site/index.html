@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Knight’s Expedition</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header><h1>The Knight’s Expedition</h1>
+<nav><button id="help">How to play</button><button id="reset">New game</button></nav></header>
+<main>
+<section id="board" aria-label="Expedition map"></section>
+<aside>
+<div id="stats">
+<div><small>Banners</small><span id="flags"></span></div>
+<div><small>Lantern</small><strong id="light"></strong></div>
+</div>
+<article aria-live="polite">
+<img src="castle.png" alt="A moonlit castle above a winding forest path">
+<div id="journal"></div></article>
+<div class="tools"><button id="undo">↶ &nbsp;Undo</button><button id="hint">Get a hint</button></div>
+</aside>
+</main>
+<dialog aria-labelledby="heading"></dialog>
+<script src="rules.js"></script>
+<script src="game.js"></script>
+</body></html>
